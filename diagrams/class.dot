@@ -1,0 +1,28 @@
+digraph classes {
+  rankdir=TB; nodesep=0.5; ranksep=0.9; bgcolor="white";
+  node [fontname="DejaVu Sans", fontsize=13, shape=record, style=filled, fillcolor="#eef3fb", color="#33557f"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#33557f"];
+
+  NC [label="{«interface»\nNotificationChannel||+ supports(NotificationRequest): boolean\l+ send(NotificationRequest): NotificationResult\l}", fillcolor="#e2f0d9"];
+  EC [label="{EmailChannel||+ supports(): «@», не пустой\l+ send(): NotificationResult\l}"];
+  SC [label="{SmsChannel|MIN_PHONE_LENGTH = 11\lMAX_MESSAGE_LENGTH = 160 (вариант 2)\l|+ supports(): «+», длина ≥ 11, цифры, текст ≤ 160\l+ send(): NotificationResult\l}", fillcolor="#fff2cc"];
+  IC [label="{InternalChannel||+ supports(): не null и не blank\l+ send(): NotificationResult\l}"];
+  CF [label="{ChannelFactory||+ get(ChannelType): NotificationChannel\l}"];
+  NS [label="{NotificationService|- factory: ChannelFactory\l|+ NotificationService(ChannelFactory)\l+ notify(NotificationRequest): NotificationResult\l}"];
+  RQ [label="{«record»\nNotificationRequest|type: ChannelType\lrecipient: String\lmessage: String\l}"];
+  RS [label="{«record»\nNotificationResult|success: boolean\ldetails: String\l}"];
+  CT [label="{«enum»\nChannelType|EMAIL\lSMS\lINTERNAL\l}"];
+  CK [label="{SelfCheck||+ main(String[]): void\l+ addSmsLengthTest(int len): boolean (вариант 2)\l~ processFile(Path): boolean\l~ interactive(): boolean\l}", fillcolor="#fff2cc"];
+
+  EC -> NC [arrowhead=empty, style=dashed];
+  SC -> NC [arrowhead=empty, style=dashed];
+  IC -> NC [arrowhead=empty, style=dashed];
+  NS -> CF [label="factory (DI через конструктор)", arrowhead=vee];
+  CF -> NC [label="создаёт", arrowhead=vee, style=dashed];
+  CF -> CT [label="switch по типу", arrowhead=vee, style=dashed];
+  NS -> NC [label="supports / send", arrowhead=vee, style=dashed];
+  NS -> RQ [arrowhead=vee, style=dashed, label="принимает"];
+  NS -> RS [arrowhead=vee, style=dashed, label="возвращает"];
+  CK -> NS [label="вызывает notify", arrowhead=vee, style=dashed];
+  CK -> SC [label="addSmsLengthTest", arrowhead=vee, style=dashed];
+}

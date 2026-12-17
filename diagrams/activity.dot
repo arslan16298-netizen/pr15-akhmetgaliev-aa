@@ -1,0 +1,27 @@
+digraph activity {
+  rankdir=TB; nodesep=0.6; ranksep=0.5; bgcolor="white";
+  node [fontname="DejaVu Sans", fontsize=14, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#33557f", margin="0.2,0.12"];
+  edge [fontname="DejaVu Sans", fontsize=13, color="#33557f"];
+
+  start [label="Начало", shape=oval, fillcolor="#d9ead3"];
+  n1 [label="Получить NotificationRequest\n(из SelfCheck или строки CSV)"];
+  n2 [label="A1: Проверить общие данные запроса\n(NotificationService.notify):\ntype ≠ null, recipient не пустой,\nmessage не пустой"];
+  n3 [label="Выбрать NotificationChannel\n(ChannelFactory.get(type))"];
+  n4 [label="Канал поддерживает адресата?\n(channel.supports)", shape=diamond, fillcolor="#fce5cd", color="#b45f06"];
+  v1 [label="Вариант 2, часть А — внутри supports() SmsChannel:\nномер +… (≥ 11, цифры) И сообщение ≤ 160 символов", fillcolor="#fff2cc", color="#b8860b", shape=note];
+  n5 [label="Отправить через общий интерфейс\n(channel.send)"];
+  n6 [label="Зафиксировать NotificationResult\n(success=true, details)"];
+  n7 [label="Вернуть ошибку валидации\nNotificationResult(false, \"invalid recipient\")"];
+  v2 [label="Вариант 2, часть Б — SelfCheck.addSmsLengthTest(len):\n160 → true, 161 → false", fillcolor="#fff2cc", color="#b8860b", shape=note];
+  end [label="Завершение", shape=oval, fillcolor="#d9ead3"];
+
+  start -> n1 -> n2 -> n3 -> n4;
+  n4 -> n5 [label="да"];
+  n5 -> n6 -> end;
+  n4 -> n7 [label="нет"];
+  n7 -> end;
+  v1 -> n4 [style=dotted, arrowhead=none, color="#b8860b"];
+  v2 -> n6 [style=dotted, arrowhead=none, color="#b8860b"];
+  {rank=same; n4; v1}
+  {rank=same; n6; v2}
+}

@@ -1,0 +1,19 @@
+type;recipient;message
+# === Корректные записи ===
+EMAIL;user@example.com;Meeting moved            #OK
+SMS;+79990000000;Code 1234                      #OK
+INTERNAL;u-100;Task updated                     #OK
+# === Ошибка: e-mail без @ (R2) ===
+EMAIL;user;Bad email without at                 #FAIL
+# === Ошибка: телефон без + (R2) ===
+SMS;89990000000;Bad phone without plus          #FAIL
+# === Ошибка: пустой recipient (R2) ===
+INTERNAL;;Empty recipient                       #FAIL
+# === Ошибка: пустое сообщение (R2) ===
+EMAIL;admin@example.com;                        #FAIL
+# === Корректная запись после ошибок (продолжение обработки) ===
+EMAIL;boss@example.com;System notification      #OK
+# === Вариант 2: SMS не длиннее 160 символов ===
+SMS;+79990000000;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  #OK
+SMS;+79990000000;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  #FAIL
+INTERNAL;u-200;Long message is fine for internal channel  #OK
